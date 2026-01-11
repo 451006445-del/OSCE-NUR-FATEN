@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>OSCE Evaluation App</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #e0f2fe, #f5f3ff);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* --- Official University Header --- */
+    .official-header {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 16px;
+      margin-bottom: 6px;
+    }
+    .official-header img {
+      max-width: 900px;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .app-shell {
+      max-width: 1100px;
+      width: 100%;
+      padding: 10px 20px 40px;
+    }
+
+    .app-header {
+      background: #0f766e;
+      color: #ecfeff;
+      padding: 14px 20px;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 2px 10px rgba(15,118,110,0.35);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .app-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.18);
+      font-size: 11px;
+    }
+
+    h1, h2, h3, h4 {
+      margin-top: 0;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 12px rgba(15,23,42,0.08);
+    }
+
+    label {
+      font-size: 13px;
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 7px 9px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5f5;
+      font-size: 14px;
+      background: #f9fafb;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37,99,235,0.3);
+      background: #ffffff;
+    }
+
+    textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    button {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 4px;
+      margin-right: 4px;
+      font-weight: 500;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-danger  { background: #dc2626; color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+
+    .hidden { display: none; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #075985;
+      font-size: 12px;
+      margin-right: 6px;
+    }
+
+    .steps-list {
+      list-style: none;
+      padding-left: 0;
+    }
+    .steps-list li { margin-bottom: 6px; }
+
+    hr {
+      border: none;
+      border-top: 1px solid #e5e7eb;
+      margin: 14px 0;
+    }
+
+    .step-select {
+      margin-top: 4px;
+      width: auto;
+      min-width: 160px;
+      display: inline-block;
+    }
+    .step-hint {
+      font-size: 11px;
+      color: #6b7280;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+
+    /* Credits footer */
+    .credits {
+      text-align: center;
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 20px;
+      padding: 12px 0 4px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .credits strong {
+      color: #0f766e;
+    }
+
+    @media (max-width: 768px) {
+      .app-shell {
+        padding: 10px 10px 30px;
+      }
+      .official-header img {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- University header image -->
+    <div class="official-header">
+      <img src="utnursing-header.png"
+           alt="University of Tabuk - Nursing Faculty" />
+    </div>
+
+    <!-- Green app header -->
+    <div class="app-header">
+      <div>
+        <div class="app-title">OSCE Evaluation System</div>
+        <div class="app-subtitle">Clinical skills · Checklists · Smart scoring</div>
+      </div>
+      <div class="pill">Designed &amp; Developed by Faten</div>
+    </div>
+
+    <!-- Login Screen -->
+    <div class="card" id="login-screen">
+      <div class="section-title">Login</div>
+      <div class="section-tag">Choose your role to access the system</div>
+
+      <label for="role-select">Role</label>
+      <select id="role-select" onchange="onRoleChange()">
+        <option value="doctor">Doctor</option>
+        <option value="admin">Admin</option>
+      </select>
+
+      <div id="doctor-login-fields">
+        <label for="doctor-login-select">Select Doctor</label>
+        <select id="doctor-login-select"></select>
+
+        <label for="doctor-login-password">Doctor Password</label>
+        <input type="password" id="doctor-login-password" placeholder="Enter your password" />
+      </div>
+
+      <div id="admin-login-fields" class="hidden">
+        <label for="admin-password">Admin Password</label>
+        <input type="password" id="admin-password" placeholder="Enter admin password" />
+      </div>
+
+      <button class="btn-primary" onclick="handleLogin()">Enter</button>
+      <div id="login-message" style="margin-top:8px;font-size:13px;color:#dc2626;"></div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel" class="hidden">
+      <div class="card">
+        <div class="section-title">Admin Panel</div>
+        <div class="section-tag">
+          Manage courses, doctors, students, procedures and steps. Default admin password is <b>admin123</b>.
+        </div>
+      </div>
+
+      <!-- Change Admin Password -->
+      <div class="card">
+        <div class="section-title">Change Admin Password</div>
+        <div class="section-tag">Update the main admin password securely</div>
+
+        <label for="admin-current-pass">Current Password</label>
+        <input type="password" id="admin-current-pass" placeholder="Enter current admin password" />
+
+        <label for="admin-new-pass">New Password</label>
+        <input type="password" id="admin-new-pass" placeholder="Enter new password" />
+
+        <label for="admin-new-pass-confirm">Confirm New Password</label>
+        <input type="password" id="admin-new-pass-confirm" placeholder="Re-type new password" />
+
+        <button class="btn-primary" onclick="changeAdminPassword()">Update Password</button>
+        <div id="admin-pass-msg" style="margin-top:8px;font-size:13px;"></div>
+      </div>
+
+      <!-- Courses -->
+      <div class="card">
+        <div class="section-title">Courses</div>
+        <div class="section-tag">Each course has its own students and procedures</div>
+
+        <label for="admin-course-name">Course Name</label>
+        <input type="text" id="admin-course-name" placeholder="e.g., Adult Health Nursing II" />
+        <button class="btn-primary" onclick="addCourse()">Add Course</button>
+
+        <h4 style="margin-top:14px;">Courses List</h4>
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="admin-courses-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Doctors -->
+      <div class="card">
+        <div class="section-title">Doctors</div>
+        <div class="section-tag">Each doctor has a private password</div>
+
+        <label for="admin-doctor-name">Doctor Name</label>
+        <input type="text" id="admin-doctor-name" placeholder="e.g., Dr. Sara" />
+
+        <label for="admin-doctor-password">Doctor Password</label>
+        <input type="password" id="admin-doctor-password" placeholder="Password for this doctor" />
+
+        <button class="btn-primary" onclick="addDoctor()">Add Doctor</button>
+
+        <h4 style="margin-top:14px;">Doctors List</h4>
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="admin-doctors-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Students -->
+      <div class="card">
+        <div class="section-title">Students</div>
+        <div class="section-tag">Assign students to specific courses</div>
+
+        <label for="admin-student-course-select">Course</label>
+        <select id="admin-student-course-select"></select>
+
+        <label for="admin-student-name">Student Name</label>
+        <input type="text" id="admin-student-name" placeholder="e.g., Student A" />
+        <button class="btn-primary" onclick="addStudent()">Add Student</button>
+
+        <hr />
+
+        <label for="admin-students-bulk">Bulk add (one student per line)</label>
+        <textarea id="admin-students-bulk" placeholder="Paste names here, one per line"></textarea>
+        <button class="btn-secondary" onclick="addStudentsBulk()">Add All Students</button>
+
+        <h4 style="margin-top:14px;">Students List</h4>
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Course</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="admin-students-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Procedures & Steps -->
+      <div class="card">
+        <div class="section-title">Procedures</div>
+        <div class="section-tag">Each procedure belongs to one course</div>
+
+        <label for="admin-procedure-course-select">Course</label>
+        <select id="admin-procedure-course-select"></select>
+
+        <label for="admin-procedure-name">Procedure Name</label>
+        <input type="text" id="admin-procedure-name" placeholder="e.g., Vital Signs, IV Cannulation" />
+        <button class="btn-primary" onclick="addProcedure()">Add Procedure</button>
+
+        <h4 style="margin-top:14px;">Procedures List</h4>
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Course</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="admin-procedures-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Steps for Each Procedure</div>
+        <div class="section-tag">Build your OSCE checklist step by step</div>
+
+        <label for="admin-step-procedure-select">Select Procedure</label>
+        <select id="admin-step-procedure-select" onchange="renderAdminStepsForProcedure()"></select>
+
+        <label for="admin-step-text">Add single step</label>
+        <input type="text" id="admin-step-text" placeholder="e.g., Hand hygiene before procedure" />
+        <button class="btn-primary" onclick="addStepToProcedure()">Add Step</button>
+
+        <hr />
+
+        <label for="admin-steps-bulk">Bulk steps (one per line)</label>
+        <textarea id="admin-steps-bulk" placeholder="Paste steps here"></textarea>
+        <button class="btn-secondary" onclick="addStepsBulk()">Add All Steps</button>
+
+        <h4 style="margin-top:14px;">Steps for selected procedure</h4>
+        <ul id="admin-steps-list" class="steps-list"></ul>
+      </div>
+
+      <div class="card">
+        <button class="btn-secondary" onclick="logout()">Log out</button>
+      </div>
+    </div>
+
+    <!-- Doctor Panel -->
+    <div id="doctor-panel" class="hidden">
+      <div class="card">
+        <div class="section-title">Doctor Dashboard</div>
+        <div class="section-tag">Evaluate OSCE performance and track your students</div>
+        <p style="margin-bottom:6px;">Logged in as: <strong id="doctor-name-display"></strong></p>
+        <div>
+          <span class="badge">Total students: <span id="badge-total-students">0</span></span>
+          <span class="badge">My evaluations: <span id="badge-my-evals">0</span></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">New Evaluation</div>
+
+        <label for="doctor-course-select">Course</label>
+        <select id="doctor-course-select" onchange="renderDoctorSelections()"></select>
+
+        <label for="student-search-input">Search student</label>
+        <input type="text" id="student-search-input" placeholder="Type name or ID..." oninput="rebuildStudentOptions()" />
+
+        <label for="eval-student-select">Student</label>
+        <select id="eval-student-select"></select>
+
+        <label for="eval-procedure-select">Procedure</label>
+        <select id="eval-procedure-select" onchange="renderEvalSteps()"></select>
+
+        <h4 style="margin-top:10px;">Steps for this procedure</h4>
+        <p style="font-size:13px;color:#4b5563;margin-top:0;">
+          For each step choose a score from 0 to 2:<br/>
+          0 = Not done, 1 = Partially done, 2 = Done correctly.
+        </p>
+        <ul id="eval-steps-container" class="steps-list"></ul>
+
+        <!-- Scoring fields -->
+        <label for="raw-score-input">Raw Score (sum of steps)</label>
+        <input type="text" id="raw-score-input" readonly />
+
+        <label for="divide-by-input">Divide By</label>
+        <input type="number" step="0.01" id="divide-by-input" placeholder="e.g., 2, 0.5, 4" oninput="recalcScores()" />
+
+        <label for="final-grade-input">Final Grade</label>
+        <input type="text" id="final-grade-input" readonly />
+
+        <label for="eval-notes-input">Notes / Feedback</label>
+        <textarea id="eval-notes-input" placeholder="Optional feedback"></textarea>
+
+        <button class="btn-primary" onclick="saveEvaluation()">Save Evaluation</button>
+        <div id="doctor-save-message" style="margin-top:8px;font-size:13px;color:#16a34a;"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">My Evaluations</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Course</th>
+              <th>Student</th>
+              <th>Procedure</th>
+              <th>Score (%)</th>
+              <th>Final Grade</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="doctor-evals-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <button class="btn-secondary" onclick="logout()">Log out</button>
+      </div>
+    </div>
+
+    <!-- Credits -->
+    <footer class="credits">
+      OSCE Evaluation System — Designed &amp; Developed by <strong>Faten</strong>
+    </footer>
+  </div>
+
+  <script>
+    const DEFAULT_ADMIN_PASSWORD = "admin123";
+    const STORAGE_KEY = "osce_app_data_v7";
+
+    let state = {
+      adminPassword: null,
+      courses: [],
+      doctors: [],
+      students: [],
+      procedures: [],
+      evaluations: []
+    };
+
+    let currentDoctorId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = JSON.parse(raw);
+      } catch (e) {
+        console.error("Failed to load state", e);
+      }
+      ensureShape();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function ensureShape() {
+      if (!state || typeof state !== "object") {
+        state = {
+          adminPassword: null,
+          courses: [],
+          doctors: [],
+          students: [],
+          procedures: [],
+          evaluations: []
+        };
+      }
+      if (!Array.isArray(state.courses)) state.courses = [];
+      if (!Array.isArray(state.doctors)) state.doctors = [];
+      if (!Array.isArray(state.students)) state.students = [];
+      if (!Array.isArray(state.procedures)) state.procedures = [];
+      if (!Array.isArray(state.evaluations)) state.evaluations = [];
+      state.procedures.forEach(p => {
+        if (!Array.isArray(p.steps)) p.steps = [];
+      });
+    }
+
+    function getAdminPassword() {
+      return state.adminPassword || DEFAULT_ADMIN_PASSWORD;
+    }
+
+    function changeAdminPassword() {
+      const current = document.getElementById("admin-current-pass").value;
+      const next = document.getElementById("admin-new-pass").value;
+      const confirm = document.getElementById("admin-new-pass-confirm").value;
+      const msg = document.getElementById("admin-pass-msg");
+
+      msg.textContent = "";
+      msg.style.color = "#dc2626";
+
+      if (current !== getAdminPassword()) {
+        msg.textContent = "Current password is incorrect.";
+        return;
+      }
+      if (!next || next.length < 4) {
+        msg.textContent = "New password must be at least 4 characters.";
+        return;
+      }
+      if (next !== confirm) {
+        msg.textContent = "New password and confirmation do not match.";
+        return;
+      }
+
+      state.adminPassword = next;
+      saveState();
+
+      document.getElementById("admin-current-pass").value = "";
+      document.getElementById("admin-new-pass").value = "";
+      document.getElementById("admin-new-pass-confirm").value = "";
+
+      msg.style.color = "#16a34a";
+      msg.textContent = "Admin password updated successfully ✔";
+    }
+
+    function renderAdminLists() {
+      const ctbody = document.getElementById("admin-courses-tbody");
+      ctbody.innerHTML = "";
+      state.courses.forEach(c => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${c.name}</td>
+          <td><button class="btn-danger" onclick="deleteCourse(${c.id})">Delete</button></td>
+        `;
+        ctbody.appendChild(tr);
+      });
+
+      renderCourseSelectsForAdmin();
+      renderDoctorLoginOptions();
+      renderDoctorCourseSelect();
+
+      const docTbody = document.getElementById("admin-doctors-tbody");
+      docTbody.innerHTML = "";
+      state.doctors.forEach(d => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${d.name}</td>
+          <td><button class="btn-danger" onclick="deleteDoctor(${d.id})">Delete</button></td>
+        `;
+        docTbody.appendChild(tr);
+      });
+
+      const stuTbody = document.getElementById("admin-students-tbody");
+      stuTbody.innerHTML = "";
+      state.students.forEach(s => {
+        const tr = document.createElement("tr");
+        const course = state.courses.find(c => c.id === s.courseId);
+        tr.innerHTML = `
+          <td>${s.name}</td>
+          <td>${course ? course.name : "-"}</td>
+          <td><button class="btn-danger" onclick="deleteStudent(${s.id})">Delete</button></td>
+        `;
+        stuTbody.appendChild(tr);
+      });
+
+      const procTbody = document.getElementById("admin-procedures-tbody");
+      procTbody.innerHTML = "";
+      state.procedures.forEach(p => {
+        const course = state.courses.find(c => c.id === p.courseId);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.name}</td>
+          <td>${course ? course.name : "-"}</td>
+          <td><button class="btn-danger" onclick="deleteProcedure(${p.id})">Delete</button></td>
+        `;
+        procTbody.appendChild(tr);
+      });
+
+      renderAdminProcedureSelectForSteps();
+      renderAdminStepsForProcedure();
+      renderDoctorSelections();
+    }
+
+    function renderCourseSelectsForAdmin() {
+      const stuCourseSel = document.getElementById("admin-student-course-select");
+      const procCourseSel = document.getElementById("admin-procedure-course-select");
+      [stuCourseSel, procCourseSel].forEach(sel => {
+        sel.innerHTML = "";
+        if (!sel) return;
+        if (state.courses.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "No courses yet";
+          sel.appendChild(opt);
+          return;
+        }
+        state.courses.forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.textContent = c.name;
+          sel.appendChild(opt);
+        });
+      });
+    }
+
+    function renderAdminProcedureSelectForSteps() {
+      const sel = document.getElementById("admin-step-procedure-select");
+      sel.innerHTML = "";
+      if (state.procedures.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No procedures yet";
+        sel.appendChild(opt);
+        return;
+      }
+      state.procedures.forEach(p => {
+        const course = state.courses.find(c => c.id === p.courseId);
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = course ? `${p.name} (${course.name})` : p.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderAdminStepsForProcedure() {
+      const sel = document.getElementById("admin-step-procedure-select");
+      const id = Number(sel.value);
+      const proc = state.procedures.find(p => p.id === id);
+      const list = document.getElementById("admin-steps-list");
+      list.innerHTML = "";
+      if (!proc || !proc.steps || proc.steps.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No steps yet.";
+        list.appendChild(li);
+        return;
+      }
+      proc.steps.forEach(step => {
+        const li = document.createElement("li");
+        li.textContent = "• " + step.text;
+        list.appendChild(li);
+      });
+    }
+
+    function renderDoctorLoginOptions() {
+      const select = document.getElementById("doctor-login-select");
+      select.innerHTML = "";
+      if (state.doctors.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No doctors yet (add from Admin)";
+        select.appendChild(opt);
+        return;
+      }
+      state.doctors.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = d.name;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderDoctorCourseSelect() {
+      const sel = document.getElementById("doctor-course-select");
+      if (!sel) return;
+      sel.innerHTML = "";
+      if (state.courses.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No courses yet";
+        sel.appendChild(opt);
+        return;
+      }
+      state.courses.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderDoctorSelections() {
+      const courseSel = document.getElementById("doctor-course-select");
+      if (!courseSel || state.courses.length === 0) {
+        document.getElementById("badge-total-students").textContent = 0;
+        rebuildStudentOptions();
+        const procSel = document.getElementById("eval-procedure-select");
+        if (procSel) procSel.innerHTML = "";
+        return;
+      }
+      const courseId = Number(courseSel.value || state.courses[0]?.id);
+      if (!courseSel.value) courseSel.value = courseId;
+
+      rebuildStudentOptions();
+      const procSelect = document.getElementById("eval-procedure-select");
+      procSelect.innerHTML = "";
+      const procs = state.procedures.filter(p => p.courseId === courseId);
+      procs.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.name;
+        procSelect.appendChild(opt);
+      });
+
+      const studentsForCourse = state.students.filter(s => s.courseId === courseId);
+      document.getElementById("badge-total-students").textContent = studentsForCourse.length;
+      renderEvalSteps();
+    }
+
+    function rebuildStudentOptions() {
+      const sel = document.getElementById("eval-student-select");
+      const searchInput = document.getElementById("student-search-input");
+      const courseSel = document.getElementById("doctor-course-select");
+      if (!sel || !courseSel) return;
+
+      const courseId = Number(courseSel.value);
+      const term = (searchInput ? searchInput.value : "").toLowerCase();
+
+      sel.innerHTML = "";
+
+      const filtered = state.students
+        .filter(s => s.courseId === courseId)
+        .filter(s => s.name.toLowerCase().includes(term));
+
+      if (filtered.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.disabled = true;
+        opt.selected = true;
+        opt.textContent = "No students found";
+        sel.appendChild(opt);
+        return;
+      }
+
+      filtered.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderEvalSteps() {
+      const container = document.getElementById("eval-steps-container");
+      container.innerHTML = "";
+
+      const procSelect = document.getElementById("eval-procedure-select");
+      const procId = Number(procSelect.value);
+      const proc = state.procedures.find(p => p.id === procId);
+
+      if (!proc || !proc.steps || proc.steps.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No steps defined for this procedure.";
+        container.appendChild(li);
+        recalcScores();
+        return;
+      }
+
+      proc.steps.forEach(step => {
+        const li = document.createElement("li");
+        const label = document.createElement("label");
+        label.textContent = step.text;
+
+        const select = document.createElement("select");
+        select.className = "step-select";
+        select.dataset.stepId = step.id;
+
+        const opt0 = document.createElement("option");
+        opt0.value = "0";
+        opt0.textContent = "0 - Not done";
+
+        const opt1 = document.createElement("option");
+        opt1.value = "1";
+        opt1.textContent = "1 - Partially done";
+
+        const opt2 = document.createElement("option");
+        opt2.value = "2";
+        opt2.textContent = "2 - Done correctly";
+
+        select.appendChild(opt2);
+        select.appendChild(opt1);
+        select.appendChild(opt0);
+
+        select.addEventListener("change", recalcScores);
+
+        const hint = document.createElement("span");
+        hint.className = "step-hint";
+        hint.textContent = "Score: 0 to 2";
+
+        li.appendChild(label);
+        li.appendChild(select);
+        li.appendChild(hint);
+        container.appendChild(li);
+      });
+
+      recalcScores();
+    }
+
+    function renderDoctorEvaluations() {
+      if (!currentDoctorId) return;
+      const tbody = document.getElementById("doctor-evals-tbody");
+      tbody.innerHTML = "";
+      const myEvals = state.evaluations.filter(ev => ev.doctorId === currentDoctorId);
+      myEvals.forEach(ev => {
+        const stu = state.students.find(s => s.id === ev.studentId);
+        const proc = state.procedures.find(p => p.id === ev.procedureId);
+        const course = state.courses.find(c => c.id === ev.courseId);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${course ? course.name : "-"}</td>
+          <td>${stu ? stu.name : "?"}</td>
+          <td>${proc ? proc.name : "?"}</td>
+          <td>${ev.scorePercent.toFixed(0)}%</td>
+          <td>${ev.finalGrade !== null && ev.finalGrade !== undefined ? ev.finalGrade : ""}</td>
+          <td>${new Date(ev.createdAt).toLocaleString()}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      document.getElementById("badge-my-evals").textContent = myEvals.length;
+    }
+
+    function calculateScorePercentFromSteps(proc) {
+      if (!proc || !proc.steps || proc.steps.length === 0) return { raw: 0, percent: 0 };
+      const selects = document.querySelectorAll("#eval-steps-container select");
+      let total = 0;
+      selects.forEach(sel => {
+        const val = Number(sel.value);
+        if (!isNaN(val)) total += val;
+      });
+      const maxTotal = proc.steps.length * 2;
+      if (maxTotal === 0) return { raw: 0, percent: 0 };
+      const percent = (total / maxTotal) * 100;
+      return { raw: total, percent };
+    }
+
+    function recalcScores() {
+      const rawInput = document.getElementById("raw-score-input");
+      const divInput = document.getElementById("divide-by-input");
+      const finalInput = document.getElementById("final-grade-input");
+
+      const procSelect = document.getElementById("eval-procedure-select");
+      const procId = Number(procSelect.value);
+      const proc = state.procedures.find(p => p.id === procId);
+
+      if (!proc) {
+        if (rawInput) rawInput.value = "";
+        if (finalInput) finalInput.value = "";
+        return;
+      }
+
+      const { raw, percent } = calculateScorePercentFromSteps(proc);
+      if (rawInput) rawInput.value = raw.toFixed(2);
+      rawInput.dataset.percent = percent;
+
+      const divVal = Number(divInput.value);
+      if (!divVal || isNaN(divVal)) {
+        if (finalInput) finalInput.value = "";
+        return;
+      }
+
+      const finalGrade = raw / divVal;
+      if (finalInput) finalInput.value = finalGrade.toFixed(2);
+    }
+
+    function addCourse() {
+      const input = document.getElementById("admin-course-name");
+      const name = input.value.trim();
+      if (!name) {
+        alert("Enter course name");
+        return;
+      }
+      state.courses.push({ id: Date.now() + Math.random(), name });
+      input.value = "";
+      saveState();
+      renderAdminLists();
+    }
+
+    function deleteCourse(id) {
+      state.courses = state.courses.filter(c => c.id !== id);
+      saveState();
+      renderAdminLists();
+    }
+
+    function addDoctor() {
+      const nameInput = document.getElementById("admin-doctor-name");
+      const passInput = document.getElementById("admin-doctor-password");
+      const name = nameInput.value.trim();
+      const password = passInput.value.trim();
+
+      if (!name || !password) {
+        alert("Enter doctor name and password.");
+        return;
+      }
+
+      state.doctors.push({ id: Date.now() + Math.random(), name, password });
+      nameInput.value = "";
+      passInput.value = "";
+      saveState();
+      renderAdminLists();
+    }
+
+    function deleteDoctor(id) {
+      state.doctors = state.doctors.filter(d => d.id !== id);
+      saveState();
+      renderAdminLists();
+    }
+
+    function addStudent() {
+      const courseSel = document.getElementById("admin-student-course-select");
+      const input = document.getElementById("admin-student-name");
+      const name = input.value.trim();
+      const courseId = Number(courseSel.value);
+
+      if (!courseId || !name) {
+        alert("Select course and enter student name");
+        return;
+      }
+
+      state.students.push({ id: Date.now() + Math.random(), name, courseId });
+      input.value = "";
+      saveState();
+      renderAdminLists();
+    }
+
+    function addStudentsBulk() {
+      const courseSel = document.getElementById("admin-student-course-select");
+      const courseId = Number(courseSel.value);
+      const textarea = document.getElementById("admin-students-bulk");
+      const raw = textarea.value.trim();
+      if (!courseId) {
+        alert("Select course first.");
+        return;
+      }
+      if (!raw) {
+        alert("Paste student names first (one per line).");
+        return;
+      }
+      const lines = raw
+        .split(/\n+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      if (lines.length === 0) {
+        alert("No valid names found.");
+        return;
+      }
+      lines.forEach(name => {
+        state.students.push({ id: Date.now() + Math.random(), name, courseId });
+      });
+      textarea.value = "";
+      saveState();
+      renderAdminLists();
+    }
+
+    function deleteStudent(id) {
+      state.students = state.students.filter(s => s.id !== id);
+      saveState();
+      renderAdminLists();
+    }
+
+    function addProcedure() {
+      const courseSel = document.getElementById("admin-procedure-course-select");
+      const input = document.getElementById("admin-procedure-name");
+      const courseId = Number(courseSel.value);
+      const name = input.value.trim();
+
+      if (!courseId || !name) {
+        alert("Select course and enter procedure name");
+        return;
+      }
+
+      state.procedures.push({ id: Date.now() + Math.random(), name, courseId, steps: [] });
+      input.value = "";
+      saveState();
+      renderAdminLists();
+    }
+
+    function deleteProcedure(id) {
+      state.procedures = state.procedures.filter(p => p.id !== id);
+      saveState();
+      renderAdminLists();
+    }
+
+    function addStepToProcedure() {
+      const sel = document.getElementById("admin-step-procedure-select");
+      const procId = Number(sel.value);
+      const textInput = document.getElementById("admin-step-text");
+      const text = textInput.value.trim();
+      if (!procId || !text) {
+        alert("Select a procedure and enter step text");
+        return;
+      }
+      const proc = state.procedures.find(p => p.id === procId);
+      if (!proc) return;
+      if (!Array.isArray(proc.steps)) proc.steps = [];
+      proc.steps.push({ id: Date.now() + Math.random(), text });
+      textInput.value = "";
+      saveState();
+      renderAdminStepsForProcedure();
+    }
+
+    function addStepsBulk() {
+      const sel = document.getElementById("admin-step-procedure-select");
+      const procId = Number(sel.value);
+      const textarea = document.getElementById("admin-steps-bulk");
+      const raw = textarea.value.trim();
+
+      if (!procId || !raw) {
+        alert("Select procedure and paste steps.");
+        return;
+      }
+
+      const proc = state.procedures.find(p => p.id === procId);
+      if (!proc) return;
+
+      const lines = raw
+        .split(/\n+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (lines.length === 0) {
+        alert("No valid steps found.");
+        return;
+      }
+
+      lines.forEach(text => {
+        proc.steps.push({ id: Date.now() + Math.random(), text });
+      });
+
+      textarea.value = "";
+      saveState();
+      renderAdminStepsForProcedure();
+    }
+
+    function onRoleChange() {
+      const role = document.getElementById("role-select").value;
+      const adminFields = document.getElementById("admin-login-fields");
+      const docFields = document.getElementById("doctor-login-fields");
+      document.getElementById("login-message").textContent = "";
+      if (role === "admin") {
+        adminFields.classList.remove("hidden");
+        docFields.classList.add("hidden");
+      } else {
+        adminFields.classList.add("hidden");
+        docFields.classList.remove("hidden");
+      }
+    }
+
+    function handleLogin() {
+      const role = document.getElementById("role-select").value;
+      const message = document.getElementById("login-message");
+      message.textContent = "";
+
+      if (role === "admin") {
+        const pwd = document.getElementById("admin-password").value;
+        if (pwd !== getAdminPassword()) {
+          message.textContent = "Wrong admin password.";
+          return;
+        }
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("admin-panel").classList.remove("hidden");
+      } else {
+        const docSelect = document.getElementById("doctor-login-select");
+        const id = Number(docSelect.value);
+        const pass = document.getElementById("doctor-login-password").value;
+
+        if (!id) {
+          message.textContent = "Please select a doctor.";
+          return;
+        }
+        const doc = state.doctors.find(d => d.id === id);
+        if (!doc || doc.password !== pass) {
+          message.textContent = "Wrong doctor password.";
+          return;
+        }
+
+        currentDoctorId = id;
+        document.getElementById("doctor-name-display").textContent = doc.name;
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("doctor-panel").classList.remove("hidden");
+        document.getElementById("doctor-login-password").value = "";
+        renderDoctorCourseSelect();
+        renderDoctorSelections();
+        renderDoctorEvaluations();
+      }
+    }
+
+    function logout() {
+      currentDoctorId = null;
+      document.getElementById("admin-password").value = "";
+      document.getElementById("doctor-login-password").value = "";
+      document.getElementById("doctor-panel").classList.add("hidden");
+      document.getElementById("admin-panel").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+    }
+
+    function saveEvaluation() {
+      if (!currentDoctorId) return;
+      const stuId = Number(document.getElementById("eval-student-select").value);
+      const procId = Number(document.getElementById("eval-procedure-select").value);
+      const courseId = Number(document.getElementById("doctor-course-select").value);
+      const notes = document.getElementById("eval-notes-input").value.trim();
+
+      const proc = state.procedures.find(p => p.id === procId);
+      if (!courseId || !stuId || !procId || !proc) {
+        alert("Select course, student and procedure.");
+        return;
+      }
+
+      const rawInput = document.getElementById("raw-score-input");
+      const divInput = document.getElementById("divide-by-input");
+      const finalInput = document.getElementById("final-grade-input");
+
+      recalcScores();
+
+      const rawScore = Number(rawInput.value) || 0;
+      const divideBy = Number(divInput.value) || null;
+      const finalGrade = finalInput.value ? Number(finalInput.value) : null;
+      const percent = rawInput.dataset.percent ? Number(rawInput.dataset.percent) : 0;
+
+      state.evaluations.push({
+        doctorId: currentDoctorId,
+        studentId: stuId,
+        procedureId: procId,
+        courseId,
+        scorePercent: percent,
+        rawScore,
+        divideBy,
+        finalGrade,
+        notes,
+        createdAt: new Date().toISOString()
+      });
+
+      saveState();
+      document.getElementById("doctor-save-message").textContent =
+        "Evaluation saved ✔ (Score: " + percent.toFixed(0) + "%)";
+      setTimeout(() => {
+        document.getElementById("doctor-save-message").textContent = "";
+      }, 2500);
+
+      document.getElementById("eval-notes-input").value = "";
+      renderDoctorEvaluations();
+    }
+
+    loadState();
+    renderAdminLists();
+    onRoleChange();
+  </script>
+</body>
+</html>
